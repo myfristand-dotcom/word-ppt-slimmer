@@ -1,0 +1,65 @@
+name: Build macOS arm64
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-mac.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-mac.txt pyinstaller==6.19.0
+
+      - name: Build app
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed \
+            --name "WordPPT瘦身工具_v1.0" \
+            --icon "assets/icon.icns" \
+            --add-data "assets/icon.ico:assets" \
+            --target-arch arm64 \
+            --osx-bundle-identifier "com.libin.wordpptslimmer" \
+            main.py
+
+      - name: Package
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            "dist/WordPPT瘦身工具_v1.0.app" \
+            "dist/WordPPT瘦身工具_v1.0_macOS_arm64.zip"
+          hdiutil create -volname "WordPPT瘦身工具" \
+            -srcfolder "dist/WordPPT瘦身工具_v1.0.app" \
+            -ov -format UDZO \
+            "dist/WordPPT瘦身工具_v1.0.dmg"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WordPPT-Slimmer-macOS-arm64
+          path: |
+            dist/*.zip
+            dist/*.dmg
+
+      - name: Upload to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/*.dmg

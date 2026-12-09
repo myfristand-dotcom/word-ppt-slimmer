@@ -1,0 +1,8 @@
+dist/
+build/
+*.spec
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.gh-auth.log*
