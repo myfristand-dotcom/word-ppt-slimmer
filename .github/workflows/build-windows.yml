@@ -1,0 +1,53 @@
+name: Build Windows x64
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag（留空则只生成 Artifact）"
+        default: "v1.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller==6.19.0
+
+      - name: Build EXE
+        run: powershell -ExecutionPolicy Bypass -File build_exe.ps1
+
+      - name: Rename asset
+        run: |
+          Copy-Item "dist\WordPPT瘦身工具_v1.0.exe" "dist\WordPPT-Slimmer-v1.0-Windows-x64.exe"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WordPPT-Slimmer-Windows-x64
+          path: dist/WordPPT-Slimmer-v1.0-Windows-x64.exe
+
+      - name: Upload to release
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          files: dist/WordPPT-Slimmer-v1.0-Windows-x64.exe
