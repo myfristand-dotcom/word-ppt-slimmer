@@ -38,6 +38,10 @@ jobs:
             --osx-bundle-identifier "com.libin.wordpptslimmer" \
             main.py
 
+      - name: Verify architecture
+        run: |
+          lipo -info "dist/WordPPT瘦身工具_v1.0.app/Contents/MacOS/WordPPT瘦身工具_v1.0"
+
       - name: Package
         run: |
           ditto -c -k --sequesterRsrc --keepParent \
