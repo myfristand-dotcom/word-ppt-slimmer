@@ -8,7 +8,7 @@
 
 | 平台 | 文件 | 下载 |
 |---|---|---|
-| Windows 10/11 x64 | WordPPT-Slimmer-v1.0-Windows-x64.exe（61.8 MB） | [下载](https://github.com/myfristand-dotcom/word-ppt-slimmer/releases/download/v1.0.0/WordPPT-Slimmer-v1.0-Windows-x64.exe) |
+| Windows 10/11 x64 | WordPPT-Slimmer-v1.0-Windows-x64.exe（52.8 MB） | [下载](https://github.com/myfristand-dotcom/word-ppt-slimmer/releases/download/v1.0.0/WordPPT-Slimmer-v1.0-Windows-x64.exe) |
 | macOS Apple Silicon（M 系列） | WordPPT._v1.0.dmg（52.6 MB） | [下载](https://github.com/myfristand-dotcom/word-ppt-slimmer/releases/download/v1.0.0/WordPPT._v1.0.dmg) |
 | macOS Apple Silicon（M 系列） | WordPPT._v1.0_macOS_arm64.zip（45.7 MB） | [下载](https://github.com/myfristand-dotcom/word-ppt-slimmer/releases/download/v1.0.0/WordPPT._v1.0_macOS_arm64.zip) |
 
