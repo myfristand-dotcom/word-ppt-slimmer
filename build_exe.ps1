@@ -6,9 +6,10 @@ if (-not (Test-Path "assets\icon.ico")) {
 }
 
 python -m PyInstaller --noconfirm --clean --onefile --windowed `
-    --name "WordPPT瘦身工具_v1.0" `
+    --name "WordPPTPDF瘦身工具_v1.1" `
     --icon "assets\icon.ico" `
     --add-data "assets\icon.ico;assets" `
+    --collect-all pikepdf `
     --exclude-module PySide6.QtWebEngineCore `
     --exclude-module PySide6.QtWebEngineWidgets `
     --exclude-module PySide6.QtQml `
@@ -17,4 +18,4 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed `
     --exclude-module PySide6.QtMultimedia `
     main.py
 
-Write-Host "打包完成：dist\WordPPT瘦身工具_v1.0.exe"
+Write-Host "打包完成：dist\WordPPTPDF瘦身工具_v1.1.exe"

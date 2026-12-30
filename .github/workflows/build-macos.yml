@@ -31,31 +31,32 @@ jobs:
       - name: Build app
         run: |
           python -m PyInstaller --noconfirm --clean --windowed \
-            --name "WordPPT瘦身工具_v1.0" \
+            --name "WordPPTPDF瘦身工具_v1.1" \
             --icon "assets/icon.icns" \
             --add-data "assets/icon.ico:assets" \
+            --collect-all pikepdf \
             --target-arch arm64 \
             --osx-bundle-identifier "com.libin.wordpptslimmer" \
             main.py
 
       - name: Verify architecture
         run: |
-          lipo -info "dist/WordPPT瘦身工具_v1.0.app/Contents/MacOS/WordPPT瘦身工具_v1.0"
+          lipo -info "dist/WordPPTPDF瘦身工具_v1.1.app/Contents/MacOS/WordPPTPDF瘦身工具_v1.1"
 
       - name: Package
         run: |
           ditto -c -k --sequesterRsrc --keepParent \
-            "dist/WordPPT瘦身工具_v1.0.app" \
-            "dist/WordPPT瘦身工具_v1.0_macOS_arm64.zip"
-          hdiutil create -volname "WordPPT瘦身工具" \
-            -srcfolder "dist/WordPPT瘦身工具_v1.0.app" \
+            "dist/WordPPTPDF瘦身工具_v1.1.app" \
+            "dist/WordPPTPDF-Slimmer-v1.1-macOS-arm64.zip"
+          hdiutil create -volname "Word/PPT/PDF瘦身工具" \
+            -srcfolder "dist/WordPPTPDF瘦身工具_v1.1.app" \
             -ov -format UDZO \
-            "dist/WordPPT瘦身工具_v1.0.dmg"
+            "dist/WordPPTPDF-Slimmer-v1.1-macOS-arm64.dmg"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: WordPPT-Slimmer-macOS-arm64
+          name: WordPPTPDF-Slimmer-macOS-arm64
           path: |
             dist/*.zip
             dist/*.dmg

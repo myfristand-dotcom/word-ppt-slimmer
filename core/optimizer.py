@@ -7,13 +7,21 @@ import os
 import posixpath
 import re
 import zipfile
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
 from lxml import etree
 
 from .image_opt import optimize_image_bytes
+from .models import (  # noqa: F401  （对外保持原有导入路径）
+    PDF_SUFFIX,
+    PPT_SUFFIX,
+    SUPPORTED_SUFFIX,
+    WORD_SUFFIX,
+    OptimizeOptions,
+    OptimizeResult,
+    resolve_output_path,
+)
 
 NS_REL = "http://schemas.openxmlformats.org/package/2006/relationships"
 REL_TAG = "{%s}Relationship" % NS_REL
@@ -24,51 +32,6 @@ RSID_RE = re.compile(rb'\s+w:rsid[A-Za-z]*="[0-9A-Fa-f]+"')
 PROOF_STATE_RE = re.compile(rb"\s*<w:proofState\b[^>]*/>")
 THUMBNAIL_PREFIX = "docProps/thumbnail."
 MEDIA_PREFIXES = ("word/media/", "ppt/media/")
-WORD_SUFFIX = {".docx", ".docm"}
-PPT_SUFFIX = {".pptx", ".pptm"}
-SUPPORTED_SUFFIX = WORD_SUFFIX | PPT_SUFFIX
-
-
-@dataclass
-class OptimizeOptions:
-    compress_images: bool = True
-    clean_redundant: bool = True
-    image_preset: str = "balanced"
-
-
-@dataclass
-class OptimizeResult:
-    success: bool
-    input_path: str
-    output_path: Optional[str] = None
-    original_size: int = 0
-    new_size: int = 0
-    images_total: int = 0
-    images_optimized: int = 0
-    warning: str = ""
-    error: str = ""
-
-    @property
-    def saved_bytes(self) -> int:
-        return max(0, self.original_size - self.new_size)
-
-    @property
-    def saved_ratio(self) -> float:
-        if self.original_size <= 0:
-            return 0.0
-        return (self.original_size - self.new_size) / float(self.original_size)
-
-
-def resolve_output_path(src: Path, out_dir: Optional[Path] = None) -> Path:
-    """生成不覆盖原文件、也不覆盖已有输出的目标路径。"""
-    target_dir = Path(out_dir) if out_dir else src.parent
-    stem = src.stem + "_瘦身"
-    candidate = target_dir / (stem + src.suffix)
-    index = 2
-    while candidate.exists():
-        candidate = target_dir / ("%s(%d)%s" % (stem, index, src.suffix))
-        index += 1
-    return candidate
 
 
 def _noop_log(_msg: str) -> None:
@@ -296,14 +259,18 @@ def optimize_file(
 
     result.original_size = src.stat().st_size
     suffix = src.suffix.lower()
-    if suffix in (".doc", ".ppt"):
-        result.error = "不支持旧版 %s，请先另存为 %s" % (
-            suffix,
-            ".docx" if suffix == ".doc" else ".pptx",
-        )
+    if suffix == ".doc":
+        result.error = "不支持旧版 .doc，请先另存为 .docx"
         return result
+    if suffix in (".ppt", ".pps", ".pptx~"):
+        result.error = "不支持旧版 %s，请先另存为 .pptx" % suffix
+        return result
+    if suffix in PDF_SUFFIX:
+        from .pdf_opt import optimize_pdf_file
+
+        return optimize_pdf_file(src, output_path, options, log, result)
     if suffix not in SUPPORTED_SUFFIX:
-        result.error = "仅支持 .docx / .docm / .pptx / .pptm 文件"
+        result.error = "仅支持 .docx / .docm / .pptx / .pptm / .pdf 文件"
         return result
 
     kind = "word" if suffix in WORD_SUFFIX else "ppt"

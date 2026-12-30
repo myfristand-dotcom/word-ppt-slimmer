@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Word / PPT 瘦身工具 - PySide6 界面入口。"""
+"""Word / PPT / PDF 瘦身工具 - PySide6 界面入口。"""
 
 from __future__ import annotations
 
@@ -40,8 +40,12 @@ from PySide6.QtWidgets import (
 from core.image_opt import PRESET_LABELS
 from core.optimizer import OptimizeOptions, OptimizeResult, optimize_file, resolve_output_path
 
-APP_VERSION = "1.0"
+APP_VERSION = "1.1"
 APP_AUTHOR = "libin"
+SUPPORTED_DIALOG_FILTER = "Word/PPT/PDF 文档 (*.docx *.docm *.pptx *.pptm *.pdf)"
+SUPPORTED_PATTERNS = ("*.docx", "*.docm", "*.pptx", "*.pptm", "*.pdf")
+SUPPORTED_SUFFIXES = (".docx", ".docm", ".pptx", ".pptm", ".pdf")
+LEGACY_SUFFIXES = (".doc", ".ppt")
 
 COLOR_SUCCESS = QColor("#16A34A")
 COLOR_ERROR = QColor("#DC2626")
@@ -128,7 +132,7 @@ class DropZone(QFrame):
         layout.setContentsMargins(16, 12, 16, 12)
         layout.setAlignment(Qt.AlignCenter)
 
-        title = QLabel("＋  拖入 .docx / .pptx 文件或文件夹")
+        title = QLabel("＋  拖入 .docx / .pptx / .pdf 文件或文件夹")
         title.setObjectName("DropTitle")
         title.setAlignment(Qt.AlignCenter)
         hint = QLabel("也可以点击此处选择文件，支持批量处理")
@@ -205,7 +209,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(
-            "Word/PPT瘦身工具 v%s（作者：%s）" % (APP_VERSION, APP_AUTHOR)
+            "Word/PPT/PDF瘦身工具 v%s（作者：%s）" % (APP_VERSION, APP_AUTHOR)
         )
         self.resize(960, 720)
         self.setMinimumSize(780, 620)
@@ -231,10 +235,10 @@ class MainWindow(QMainWindow):
         root.setContentsMargins(24, 20, 24, 18)
         root.setSpacing(12)
 
-        title = QLabel("Word / PPT 瘦身工具")
+        title = QLabel("Word / PPT / PDF 瘦身工具")
         title.setObjectName("Title")
         subtitle = QLabel(
-            "版本 %s · 作者 %s · 本地批量减小 .docx / .pptx 体积 · 无损清理 + 可选图片压缩 · 不修改原文件"
+            "版本 %s · 作者 %s · 本地批量减小 .docx / .pptx / .pdf 体积 · 无损清理 + 可选图片压缩 · 不修改原文件"
             % (APP_VERSION, APP_AUTHOR)
         )
         subtitle.setObjectName("Subtitle")
@@ -275,7 +279,7 @@ class MainWindow(QMainWindow):
             self.combo_preset.addItem(PRESET_LABELS[key], key)
         self.combo_preset.setCurrentIndex(1)
 
-        self.chk_clean = QCheckBox("清理隐藏冗余（缩略图 / 修订 ID / 未使用媒体）")
+        self.chk_clean = QCheckBox("清理隐藏冗余（缩略图 / 修订 ID / 未使用对象）")
         self.chk_clean.setChecked(True)
 
         self.radio_same = QRadioButton("原文件同级目录")
@@ -328,7 +332,7 @@ class MainWindow(QMainWindow):
         self.progress.setFixedHeight(10)
         root.addWidget(self.progress)
 
-        self.status_label = QLabel("请添加需要瘦身的 Word / PPT 文件")
+        self.status_label = QLabel("请添加需要瘦身的 Word / PPT / PDF 文件")
         self.status_label.setObjectName("Subtitle")
         root.addWidget(self.status_label)
 
@@ -356,15 +360,15 @@ class MainWindow(QMainWindow):
     def pick_files(self):
         files, _ = QFileDialog.getOpenFileNames(
             self,
-            "选择 Word / PPT 文件",
+            "选择 Word / PPT / PDF 文件",
             "",
-            "Word/PPT 文档 (*.docx *.docm *.pptx *.pptm)",
+            SUPPORTED_DIALOG_FILTER,
         )
         if files:
             self.add_paths(files)
 
     def pick_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, "选择包含 Word/PPT 文件的文件夹")
+        folder = QFileDialog.getExistingDirectory(self, "选择包含文档的文件夹")
         if folder:
             self.add_paths([folder])
 
@@ -373,11 +377,11 @@ class MainWindow(QMainWindow):
         for raw in paths:
             path = Path(raw)
             if path.is_dir():
-                for pattern in ("*.docx", "*.docm", "*.pptx", "*.pptm"):
+                for pattern in SUPPORTED_PATTERNS:
                     found.extend(sorted(path.rglob(pattern)))
-            elif path.suffix.lower() in (".docx", ".docm", ".pptx", ".pptm"):
+            elif path.suffix.lower() in SUPPORTED_SUFFIXES:
                 found.append(path)
-            elif path.suffix.lower() in (".doc", ".ppt"):
+            elif path.suffix.lower() in LEGACY_SUFFIXES:
                 self.log(
                     "不支持旧版 %s：%s（请先另存为 .docx / .pptx）"
                     % (path.suffix.lower(), path.name)
@@ -423,7 +427,7 @@ class MainWindow(QMainWindow):
             self.table.removeRow(row)
         self._update_buttons()
         if self.table.rowCount() == 0:
-            self.status_label.setText("请添加需要瘦身的 Word / PPT 文件")
+            self.status_label.setText("请添加需要瘦身的 Word / PPT / PDF 文件")
 
     def clear_list(self):
         if self.worker and self.worker.isRunning():
@@ -432,7 +436,7 @@ class MainWindow(QMainWindow):
         self._paths.clear()
         self.log_box.clear()
         self.progress.setValue(0)
-        self.status_label.setText("请添加需要瘦身的 Word / PPT 文件")
+        self.status_label.setText("请添加需要瘦身的 Word / PPT / PDF 文件")
         self._update_buttons()
 
     # ---------- 选项 ----------
@@ -629,7 +633,7 @@ class MainWindow(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("Word/PPT瘦身工具")
+    app.setApplicationName("Word/PPT/PDF瘦身工具")
     app.setApplicationVersion(APP_VERSION)
     app.setOrganizationName(APP_AUTHOR)
     if sys.platform == "darwin":

@@ -21,14 +21,15 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-mac.txt pyinstaller==6.19.0
 
 python -m PyInstaller --noconfirm --clean --windowed \
-  --name "WordPPT瘦身工具_v1.0" \
+  --name "WordPPTPDF瘦身工具_v1.1" \
   --icon "assets/icon.icns" \
   --add-data "assets/icon.ico:assets" \
+  --collect-all pikepdf \
   --target-arch arm64 \
   --osx-bundle-identifier "com.libin.wordpptslimmer" \
   main.py
 
 echo ""
-echo "构建完成：dist/WordPPT瘦身工具_v1.0.app"
+echo "构建完成：dist/WordPPTPDF瘦身工具_v1.1.app"
 echo "首次打开如提示“无法验证开发者”，可右键点击 .app 选择“打开”，或执行："
-echo "xattr -dr com.apple.quarantine \"dist/WordPPT瘦身工具_v1.0.app\""
+echo "xattr -dr com.apple.quarantine \"dist/WordPPTPDF瘦身工具_v1.1.app\""
